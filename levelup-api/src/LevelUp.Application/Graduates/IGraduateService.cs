@@ -1,3 +1,5 @@
+using LevelUp.Domain.Entities;
+
 namespace LevelUp.Application.Graduates;
 
 /// <summary>
@@ -5,5 +7,9 @@ namespace LevelUp.Application.Graduates;
 /// </summary>
 public interface IGraduateService
 {
-    // TODO: Define the operations the API needs (create, update, delete, view all, view one).
+    Task<IReadOnlyList<Graduate>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<Graduate?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<Graduate> CreateAsync(GraduateRequest request, CancellationToken cancellationToken = default);
+    Task<Graduate?> UpdateAsync(Guid id, GraduateRequest request, CancellationToken cancellationToken = default);
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }
