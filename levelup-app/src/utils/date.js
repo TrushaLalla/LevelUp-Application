@@ -16,3 +16,11 @@ export const getYesterdayIso = () => {
   date.setDate(date.getDate() - 1);
   return toIsoDate(date);
 };
+
+//for the view page which is a read only
+/** Formats a date-time from the API as MM.DD.YYYY, e.g. "2026-12-08T10:11:31" becomes "12.08.2026". */
+export const formatDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  return `${pad(date.getMonth() + 1)}.${pad(date.getDate())}.${date.getFullYear()}`;
+};
