@@ -34,3 +34,26 @@
     letter-spacing: 0.08em;
   }
 }
+//
+/* Entrance animation: fades in while sliding up a little. Delay it with style={{ animationDelay: "150ms" }}. */
+.fade-up {
+  animation: fade-up 0.7s ease-out both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respect people who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up {
+    animation: none;
+  }
+}
