@@ -29,6 +29,7 @@ public class GraduatesController(IGraduateService graduateService) : ControllerB
 {
     private readonly IGraduateService _graduateService = graduateService;
 // Runs when someone sends GET /api/graduates.
+//CRUD OPERATIONS BELOW---------------------------------------------------------------
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<Graduate>), StatusCodes.Status200OK)]// Tells Swagger this can return 200 with a list of graduates.
     public async Task<ActionResult<IReadOnlyList<Graduate>>> GetAll(CancellationToken cancellationToken)// "async" means the server can do other work while waiting. The token lets the request be cancelled.
@@ -83,9 +84,13 @@ public class GraduatesController(IGraduateService graduateService) : ControllerB
     [HttpDelete("{id:guid}")]// Runs when someone sends DELETE /api/graduates/{id}.
     [ProducesResponseType(StatusCodes.Status204NoContent)]//hint: can return 204 if the graduate was deleted.
     [ProducesResponseType(StatusCodes.Status404NotFound)]//hint: can return 404 if the graduate isn't found.
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)//  id comes from the URL.
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)//  id comes from the URL. is a soft delete
     {
         var deleted = await _graduateService.DeleteAsync(id, cancellationToken);// Ask the service to delete that graduate (true if it was deleted, false if it didn't exist or was already deleted).
         return deleted ? NoContent() : NotFound();// If it was deleted send 204, otherwise send 404.
     }
 }
+//check graduateservice for entire delete function to make sure its a soft delete. we are not entirely deleting the graduate, we are just marking it as deleted.
+//CRUD Behaviour done until here.
+//tried and tested all functions with working and non-working data. all functions are working as expected. 
+// if firstname or eamil or dob not captured as it should, there wont be a generated ID for it however, a response of 400 or 404 will be shown. 
