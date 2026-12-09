@@ -45,7 +45,7 @@ public class GraduateService : IGraduateService
     public async Task<Graduate> CreateAsync(GraduateRequest request, CancellationToken cancellationToken = default)
     {
         Validate(request);
-
+await EnsureEmailIsUniqueAsync(request.EmailAddress, null, cancellationToken);
         var graduate = new Graduate
         {
             GraduateId = Guid.NewGuid(),
@@ -65,10 +65,11 @@ public class GraduateService : IGraduateService
     public async Task<Graduate?> UpdateAsync(Guid id, GraduateRequest request, CancellationToken cancellationToken = default)
     {
         Validate(request);
-
+// calling the no 2 email validation method to ensure the email is unique for the graduate being updated
+        
         var graduate = await GetByIdAsync(id, cancellationToken);
         if (graduate is null) return null;
-
+await EnsureEmailIsUniqueAsync(request.EmailAddress, id, cancellationToken);
         graduate.FirstName = request.FirstName.Trim();
         graduate.LastName = request.LastName.Trim();
         graduate.EmailAddress = request.EmailAddress.Trim();
@@ -130,4 +131,23 @@ public class GraduateService : IGraduateService
         var utc = DateTime.UtcNow;
         return new DateTime(utc.Ticks - utc.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Unspecified);
     }
+//-------------------------------------------------------------------------
+    // Rejects an email that already belongs to another (non-deleted) graduate. Ignores upper/lower case.
+// excludeId lets an update keep the graduate's own email.
+private async Task EnsureEmailIsUniqueAsync(string email, Guid? excludeId, CancellationToken cancellationToken)
+{
+    var all = await _graduates.GetAllAsync(cancellationToken);
+    var taken = all.Any(g =>
+        !g.IsDeleted
+        && g.GraduateId != excludeId
+        && string.Equals(g.EmailAddress, email.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    if (taken)
+        throw new RequestValidationException(new Dictionary<string, string[]>
+        {
+            ["emailAddress"] = ["A graduate with this email address already exists."]
+        });
 }
+}
+
+
